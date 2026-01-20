@@ -16,7 +16,9 @@ import { useToast } from '@/hooks/use-toast';
 const leaveTypeLabels: Record<LeaveType, string> = {
   sick: 'Sakit',
   permit: 'Izin',
-  annual_leave: 'Cuti Tahunan',
+  annual: 'Cuti Tahunan',
+  personal: 'Keperluan Pribadi',
+  other: 'Lainnya',
 };
 
 export default function EmployeeLeave() {
