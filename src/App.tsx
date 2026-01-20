@@ -10,6 +10,9 @@ import EmployeeHistory from "./pages/employee/EmployeeHistory";
 import EmployeeLeave from "./pages/employee/EmployeeLeave";
 import EmployeeProfile from "./pages/employee/EmployeeProfile";
 import AdminDashboard from "./pages/admin/AdminDashboard";
+import AdminEmployees from "./pages/admin/AdminEmployees";
+import AdminLeaves from "./pages/admin/AdminLeaves";
+import AdminReports from "./pages/admin/AdminReports";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -33,6 +36,9 @@ const App = () => (
             
             {/* Admin Routes */}
             <Route path="/admin" element={<AdminDashboard />} />
+            <Route path="/admin/employees" element={<AdminEmployees />} />
+            <Route path="/admin/leaves" element={<AdminLeaves />} />
+            <Route path="/admin/reports" element={<AdminReports />} />
             
             <Route path="*" element={<NotFound />} />
           </Routes>

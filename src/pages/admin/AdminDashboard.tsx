@@ -82,6 +82,7 @@ export default function AdminDashboard() {
     { icon: LayoutDashboard, label: 'Dashboard', href: '/admin' },
     { icon: Users, label: 'Karyawan', href: '/admin/employees' },
     { icon: FileText, label: 'Approval Izin', href: '/admin/leaves', badge: stats.pendingLeaves },
+    { icon: Clock, label: 'Laporan', href: '/admin/reports' },
   ];
 
   return (

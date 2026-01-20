@@ -7,6 +7,7 @@ export interface User {
   email: string;
   password: string;
   role: UserRole;
+  department: string;
   position: string;
   avatar?: string;
   createdAt: string;
@@ -29,10 +30,11 @@ export interface Attendance {
     longitude: number;
   };
   lateMinutes?: number;
+  earlyLeave?: boolean;
 }
 
 // Leave Types
-export type LeaveType = 'sick' | 'permit' | 'annual_leave';
+export type LeaveType = 'sick' | 'permit' | 'annual' | 'personal' | 'other';
 export type LeaveStatus = 'pending' | 'approved' | 'rejected';
 
 export interface Leave {

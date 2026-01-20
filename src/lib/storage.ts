@@ -12,12 +12,13 @@ const STORAGE_KEYS = {
 const SESSION_TIMEOUT = 30 * 60 * 1000;
 
 // Initialize with default admin user
-const DEFAULT_ADMIN: User = {
+export const DEFAULT_ADMIN: User = {
   id: 'admin-001',
   name: 'Super Admin',
   email: 'admin@epresence.com',
   password: 'admin123', // In real app, this would be hashed
   role: 'admin',
+  department: 'Management',
   position: 'System Administrator',
   createdAt: new Date().toISOString(),
 };
