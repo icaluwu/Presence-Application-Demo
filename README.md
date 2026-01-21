@@ -1,73 +1,112 @@
-# Welcome to your Lovable project
+# Presence Pal - Presence & Leave Management System
 
-## Project info
+![Project Banner](public/presencepal.png)
 
-**URL**: https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID
+## 📋 Overview
 
-## How can I edit this code?
+**Presence Pal** is a modern, responsive web application designed to streamline employee attendance and leave management. Built with performance and user experience in mind, it provides robust dashboards for both employees and administrators to handle daily operations efficiently.
 
-There are several ways of editing your application.
+**Author**: Teuku Vaickal Rizki Irdian
 
-**Use Lovable**
+---
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and start prompting.
+## 🚀 Tech Stack
 
-Changes made via Lovable will be committed automatically to this repo.
+This project leverages the latest web technologies to ensure scalability, maintainability, and performance.
 
-**Use your preferred IDE**
+*   **Core Framework**: [React](https://react.dev/) (v18) with [Vite](https://vitejs.dev/) for lightning-fast build and HMR.
+*   **Language**: [TypeScript](https://www.typescriptlang.org/) for type-safe code.
+*   **Styling**: [Tailwind CSS](https://tailwindcss.com/) for utility-first styling.
+*   **UI Components**: [shadcn/ui](https://ui.shadcn.com/) (based on Radix UI) for accessible and customizable components.
+*   **State Management & Data Fetching**: [TanStack Query](https://tanstack.com/query/latest) (React Query).
+*   **Routing**: [React Router](https://reactrouter.com/) (v6).
+*   **Forms & Validation**: [React Hook Form](https://react-hook-form.com/) combined with [Zod](https://zod.dev/).
+*   **Maps**: [Leaflet](https://leafletjs.com/) & [React Leaflet](https://react-leaflet.js.org/) for location-based features.
+*   **Icons**: [Lucide React](https://lucide.dev/).
+*   **Date Handling**: [date-fns](https://date-fns.org/).
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
+---
 
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
+## ✨ Features
 
-Follow these steps:
+### 🔐 Authentication
+*   Secure Login Page intended for both Employees and Admins.
 
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
+### 👤 Employee Portal
+*   **Dashboard**: Overview of attendance stats and quick actions.
+*   **History**: Detailed view of past attendance records.
+*   **Leave Management**: Interface to apply for and view status of leave requests.
+*   **Profile**: Manage user profile and settings.
 
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
+### 🛠️ Admin Portal
+*   **Dashboard**: High-level view of company-wide attendance and stats.
+*   **Employee Management**: CRUD operations for employee records.
+*   **Leave Requests**: Review and approve/reject leave applications.
+*   **Reports**: Generate and view detailed attendance reports.
 
-# Step 3: Install the necessary dependencies.
-npm i
+---
 
-# Step 4: Start the development server with auto-reloading and an instant preview.
-npm run dev
-```
+## 💻 Guideline Coding 2026
 
-**Edit a file directly in GitHub**
+To maintain high code quality and consistency, we follow the **Guideline Coding 2026** standards:
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+1.  **Type Safety**: All new code must be strictly typed using TypeScript. Avoid `any`.
+2.  **Component Architecture**:
+    *   Use **Functional Components** with Hooks.
+    *   **Atomic Design**: Separate generic UI components (`components/ui`) from feature-specific components (`components/<feature>`).
+3.  **State Management**:
+    *   Use **React Query** for server state.
+    *   Use **React Context** or local state for UI state.
+    *   Avoid global state libraries (Redux/Zustand) unless absolutely necessary.
+4.  **Styling**:
+    *   Use **Tailwind CSS** utility classes.
+    *   Use `cn()` utility for conditional class merging.
+    *   Avoid inline styles.
+5.  **Performance**:
+    *   Implement code-splitting using `React.lazy` for routes.
+    *   Memoize expensive calculations with `useMemo` and callbacks with `useCallback` judiciously.
+6.  **File Structure**:
+    *   **Features Folder**: Group related files by feature (e.g., `pages/employee`, `pages/admin`).
+    *   **Hooks**: Extract reusable logic into custom hooks.
+7.  **Linting**: Ensure code passes ESLint rules (react-hooks, unused-vars, etc.) before committing.
 
-**Use GitHub Codespaces**
+---
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+## 🛠️ Getting Started
 
-## What technologies are used for this project?
+Follow these steps to set up the project locally.
 
-This project is built with:
+### Prerequisites
+*   Node.js (LTS version recommended)
+*   npm or yarn or bun
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+### Installation
 
-## How can I deploy this project?
+1.  **Clone the repository**
+    ```bash
+    git clone https://github.com/icaluwu/presence-pal.git
+    cd presence-pal
+    ```
 
-Simply open [Lovable](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and click on Share -> Publish.
+2.  **Install dependencies**
+    ```bash
+    npm install
+    # or
+    bun install
+    ```
 
-## Can I connect a custom domain to my Lovable project?
+3.  **Start development server**
+    ```bash
+    npm run dev
+    ```
 
-Yes, you can!
+4.  **Build for production**
+    ```bash
+    npm run build
+    ```
 
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
+---
 
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+## 📄 License
+
+[MIT](LICENSE)

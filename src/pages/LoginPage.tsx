@@ -6,7 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
-import { Building2, Lock, Mail } from 'lucide-react';
+import { Lock, Mail } from 'lucide-react';
 
 export default function LoginPage() {
   const [email, setEmail] = useState('');
@@ -24,7 +24,7 @@ export default function LoginPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (!email || !password) {
       toast({
         title: 'Error',
@@ -33,11 +33,11 @@ export default function LoginPage() {
       });
       return;
     }
-    
+
     setIsLoading(true);
     const result = await login(email, password);
     setIsLoading(false);
-    
+
     if (result.success) {
       toast({
         title: 'Berhasil',
@@ -50,7 +50,7 @@ export default function LoginPage() {
           resolve(storedUser ? JSON.parse(storedUser) : null);
         }, 100);
       }) as { role: string } | null;
-      
+
       if (currentUser?.role === 'admin') {
         navigate('/admin');
       } else {
@@ -69,8 +69,8 @@ export default function LoginPage() {
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary/5 via-background to-secondary/20 p-4">
       <Card className="w-full max-w-md shadow-lg">
         <CardHeader className="text-center space-y-4">
-          <div className="mx-auto w-16 h-16 bg-primary rounded-xl flex items-center justify-center">
-            <Building2 className="w-8 h-8 text-primary-foreground" />
+          <div className="mx-auto flex items-center justify-center">
+            <img src="/presencepal.png" alt="PresencePal Logo" className="h-24 w-auto object-contain" />
           </div>
           <div>
             <CardTitle className="text-2xl font-bold">E-Presence</CardTitle>
@@ -115,7 +115,7 @@ export default function LoginPage() {
               {isLoading ? 'Memproses...' : 'Masuk'}
             </Button>
           </form>
-          
+
           <div className="mt-6 p-4 bg-muted rounded-lg">
             <p className="text-sm text-muted-foreground text-center">
               <strong>Demo Account:</strong><br />
