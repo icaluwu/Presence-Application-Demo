@@ -1,10 +1,43 @@
-import { useMemo } from 'react';
+import { useMemo, useEffect } from 'react';
+import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
+import L from 'leaflet';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { MapPin, Clock, User as UserIcon } from 'lucide-react';
 import { Attendance, User } from '@/types';
 import { getStatusInfo } from '@/lib/attendance';
 import { cn } from '@/lib/utils';
+import 'leaflet/dist/leaflet.css';
+
+// Fix for default marker icons in Leaflet with Vite
+delete (L.Icon.Default.prototype as any)._getIconUrl;
+L.Icon.Default.mergeOptions({
+  iconRetinaUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-icon-2x.png',
+  iconUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-icon.png',
+  shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-shadow.png',
+});
+
+// Custom icon for attendance markers
+const createCustomIcon = (status: string) => {
+  const color = status === 'on_time' ? '#22c55e' : status === 'late' ? '#f59e0b' : '#ef4444';
+  return L.divIcon({
+    className: 'custom-marker',
+    html: `<div style="
+      background-color: ${color};
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 3px solid white;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    "></div>`,
+    iconSize: [28, 28],
+    iconAnchor: [14, 14],
+    popupAnchor: [0, -14],
+  });
+};
 
 interface AttendanceMapProps {
   attendances: Attendance[];
@@ -13,6 +46,20 @@ interface AttendanceMapProps {
 
 interface AttendanceWithUser extends Attendance {
   user?: User;
+}
+
+// Component to fit map bounds to markers
+function FitBounds({ positions }: { positions: [number, number][] }) {
+  const map = useMap();
+  
+  useEffect(() => {
+    if (positions.length > 0) {
+      const bounds = L.latLngBounds(positions.map(p => L.latLng(p[0], p[1])));
+      map.fitBounds(bounds, { padding: [50, 50], maxZoom: 15 });
+    }
+  }, [map, positions]);
+  
+  return null;
 }
 
 export default function AttendanceMap({ attendances, users }: AttendanceMapProps) {
@@ -25,29 +72,16 @@ export default function AttendanceMap({ attendances, users }: AttendanceMapProps
       })) as AttendanceWithUser[];
   }, [attendances, users]);
 
-  // Group by approximate location for clustering display
-  const locationGroups = useMemo(() => {
-    const groups: Map<string, AttendanceWithUser[]> = new Map();
-    
-    attendancesWithLocation.forEach(att => {
-      // Round to 3 decimal places for grouping (~100m precision)
-      const key = `${att.location!.latitude.toFixed(3)},${att.location!.longitude.toFixed(3)}`;
-      if (!groups.has(key)) {
-        groups.set(key, []);
-      }
-      groups.get(key)!.push(att);
-    });
-    
-    return Array.from(groups.entries()).map(([key, items]) => {
-      const [lat, lng] = key.split(',').map(Number);
-      return {
-        lat,
-        lng,
-        items,
-        count: items.length,
-      };
-    });
+  const positions = useMemo(() => {
+    return attendancesWithLocation.map(att => [
+      att.location!.latitude,
+      att.location!.longitude,
+    ] as [number, number]);
   }, [attendancesWithLocation]);
+
+  // Default center: Jakarta
+  const defaultCenter: [number, number] = [-6.2088, 106.8456];
+  const center = positions.length > 0 ? positions[0] : defaultCenter;
 
   if (attendancesWithLocation.length === 0) {
     return (
@@ -59,7 +93,7 @@ export default function AttendanceMap({ attendances, users }: AttendanceMapProps
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="h-[300px] flex items-center justify-center text-muted-foreground bg-muted/30 rounded-lg">
+          <div className="h-[400px] flex items-center justify-center text-muted-foreground bg-muted/30 rounded-lg">
             <div className="text-center">
               <MapPin className="h-12 w-12 mx-auto mb-2 opacity-50" />
               <p>Belum ada data lokasi clock-in hari ini</p>
@@ -79,91 +113,64 @@ export default function AttendanceMap({ attendances, users }: AttendanceMapProps
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
-        {/* Map Placeholder with Location Points */}
-        <div className="relative h-[300px] bg-muted/30 rounded-lg overflow-hidden border">
-          {/* Grid background */}
-          <div className="absolute inset-0 opacity-10" 
-            style={{ 
-              backgroundImage: 'linear-gradient(hsl(var(--foreground)) 1px, transparent 1px), linear-gradient(90deg, hsl(var(--foreground)) 1px, transparent 1px)',
-              backgroundSize: '40px 40px' 
-            }} 
-          />
-          
-          {/* Location points visualization */}
-          <div className="absolute inset-0 flex items-center justify-center">
-            <div className="relative w-full max-w-md h-full max-h-64">
-              {locationGroups.map((group, index) => {
-                // Distribute points in a visual pattern
-                const angle = (index / locationGroups.length) * 2 * Math.PI;
-                const radius = 30 + (index % 3) * 20;
-                const x = 50 + Math.cos(angle) * radius;
-                const y = 50 + Math.sin(angle) * radius;
-                
-                return (
-                  <div
-                    key={index}
-                    className="absolute transform -translate-x-1/2 -translate-y-1/2 group"
-                    style={{ left: `${x}%`, top: `${y}%` }}
-                  >
-                    <div className="relative">
-                      {/* Pulse animation */}
-                      <div className="absolute inset-0 rounded-full bg-primary/30 animate-ping" />
-                      
-                      {/* Main marker */}
-                      <div className={cn(
-                        "relative z-10 flex items-center justify-center w-10 h-10 rounded-full shadow-lg",
-                        group.count > 1 
-                          ? "bg-primary text-primary-foreground" 
-                          : "bg-emerald-500 text-white"
-                      )}>
-                        {group.count > 1 ? (
-                          <span className="text-sm font-bold">{group.count}</span>
-                        ) : (
-                          <MapPin className="h-5 w-5" />
-                        )}
-                      </div>
-                      
-                      {/* Tooltip on hover */}
-                      <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 opacity-0 group-hover:opacity-100 transition-opacity z-20 pointer-events-none">
-                        <div className="bg-popover text-popover-foreground px-3 py-2 rounded-lg shadow-lg text-sm whitespace-nowrap border">
-                          {group.items.slice(0, 3).map((item, i) => (
-                            <div key={i} className="flex items-center gap-2">
-                              <UserIcon className="h-3 w-3" />
-                              <span>{item.user?.name || 'Unknown'}</span>
-                            </div>
-                          ))}
-                          {group.count > 3 && (
-                            <div className="text-muted-foreground">
-                              +{group.count - 3} lainnya
-                            </div>
-                          )}
-                        </div>
-                      </div>
+        {/* Legend */}
+        <div className="flex items-center gap-4 text-sm">
+          <div className="flex items-center gap-2">
+            <div className="w-4 h-4 rounded-full bg-green-500 border-2 border-white shadow" />
+            <span className="text-muted-foreground">Tepat Waktu</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <div className="w-4 h-4 rounded-full bg-amber-500 border-2 border-white shadow" />
+            <span className="text-muted-foreground">Terlambat</span>
+          </div>
+        </div>
+
+        {/* Interactive Map */}
+        <div className="h-[400px] rounded-lg overflow-hidden border shadow-sm">
+          <MapContainer
+            center={center}
+            zoom={13}
+            scrollWheelZoom={true}
+            style={{ height: '100%', width: '100%' }}
+          >
+            <TileLayer
+              attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+              url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+            />
+            <FitBounds positions={positions} />
+            {attendancesWithLocation.map((att) => (
+              <Marker
+                key={att.id}
+                position={[att.location!.latitude, att.location!.longitude]}
+                icon={createCustomIcon(att.status)}
+              >
+                <Popup>
+                  <div className="text-sm min-w-[180px]">
+                    <p className="font-semibold text-base">{att.user?.name || 'Unknown'}</p>
+                    <p className="text-gray-500">{att.user?.department || '-'}</p>
+                    <div className="mt-2 space-y-1 text-gray-700">
+                      <p className="flex items-center gap-1">
+                        <Clock className="h-3 w-3" />
+                        <span>Clock In: <strong>{att.clockIn}</strong></span>
+                      </p>
+                      {att.clockOut && (
+                        <p className="flex items-center gap-1">
+                          <Clock className="h-3 w-3" />
+                          <span>Clock Out: <strong>{att.clockOut}</strong></span>
+                        </p>
+                      )}
+                      <p className="flex items-center gap-1">
+                        <span>Status: </span>
+                        <strong className={att.status === 'on_time' ? 'text-green-600' : 'text-amber-600'}>
+                          {att.status === 'on_time' ? 'Tepat Waktu' : 'Terlambat'}
+                        </strong>
+                      </p>
                     </div>
                   </div>
-                );
-              })}
-              
-              {/* Center office marker */}
-              <div className="absolute left-1/2 top-1/2 transform -translate-x-1/2 -translate-y-1/2">
-                <div className="w-6 h-6 rounded-full bg-muted border-2 border-border flex items-center justify-center">
-                  <div className="w-2 h-2 rounded-full bg-foreground" />
-                </div>
-              </div>
-            </div>
-          </div>
-          
-          {/* Legend */}
-          <div className="absolute bottom-3 right-3 bg-background/90 backdrop-blur-sm px-3 py-2 rounded-lg text-xs border">
-            <div className="flex items-center gap-2 mb-1">
-              <div className="w-3 h-3 rounded-full bg-emerald-500" />
-              <span>Lokasi tunggal</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <div className="w-3 h-3 rounded-full bg-primary" />
-              <span>Beberapa karyawan</span>
-            </div>
-          </div>
+                </Popup>
+              </Marker>
+            ))}
+          </MapContainer>
         </div>
         
         {/* Location List */}
