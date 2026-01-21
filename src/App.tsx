@@ -22,24 +22,24 @@ const App = () => (
     <TooltipProvider>
       <Toaster />
       <Sonner />
-      <BrowserRouter>
+      <BrowserRouter basename={import.meta.env.BASE_URL}>
         <AuthProvider>
           <Routes>
             <Route path="/" element={<Navigate to="/login" replace />} />
             <Route path="/login" element={<LoginPage />} />
-            
+
             {/* Employee Routes */}
             <Route path="/employee" element={<EmployeeDashboard />} />
             <Route path="/employee/history" element={<EmployeeHistory />} />
             <Route path="/employee/leave" element={<EmployeeLeave />} />
             <Route path="/employee/profile" element={<EmployeeProfile />} />
-            
+
             {/* Admin Routes */}
             <Route path="/admin" element={<AdminDashboard />} />
             <Route path="/admin/employees" element={<AdminEmployees />} />
             <Route path="/admin/leaves" element={<AdminLeaves />} />
             <Route path="/admin/reports" element={<AdminReports />} />
-            
+
             <Route path="*" element={<NotFound />} />
           </Routes>
         </AuthProvider>
