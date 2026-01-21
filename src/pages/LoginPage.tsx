@@ -70,7 +70,7 @@ export default function LoginPage() {
       <Card className="w-full max-w-md shadow-lg">
         <CardHeader className="text-center space-y-4">
           <div className="mx-auto flex items-center justify-center">
-            <img src="/presencepal.png" alt="PresencePal Logo" className="h-24 w-auto object-contain" />
+            <img src={`${import.meta.env.BASE_URL}presencepal.png`} alt="PresencePal Logo" className="h-24 w-auto object-contain" />
           </div>
           <div>
             <CardTitle className="text-2xl font-bold">E-Presence</CardTitle>
