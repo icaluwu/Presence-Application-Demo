@@ -26,10 +26,11 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
-import { Plus, Pencil, Trash2, Search, ArrowLeft } from "lucide-react";
+import { Plus, Pencil, Trash2, Search, ArrowLeft, Download } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { User } from "@/types";
 import { getUsers, createUser, updateUser, deleteUser, DEFAULT_ADMIN } from "@/lib/storage";
+import { exportEmployeesToCSV } from "@/lib/export";
 import { toast } from "sonner";
 
 export default function AdminEmployees() {
@@ -173,13 +174,24 @@ export default function AdminEmployees() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-4">
             <CardTitle>Daftar Karyawan</CardTitle>
-            <Dialog open={isAddOpen} onOpenChange={setIsAddOpen}>
-              <DialogTrigger asChild>
-                <Button onClick={resetForm}>
-                  <Plus className="h-4 w-4 mr-2" />
-                  Tambah Karyawan
-                </Button>
-              </DialogTrigger>
+            <div className="flex gap-2">
+              <Button 
+                variant="outline" 
+                onClick={() => {
+                  exportEmployeesToCSV(users.filter(u => u.role === 'employee'));
+                  toast.success('Data karyawan berhasil diexport');
+                }}
+              >
+                <Download className="h-4 w-4 mr-2" />
+                Export CSV
+              </Button>
+              <Dialog open={isAddOpen} onOpenChange={setIsAddOpen}>
+                <DialogTrigger asChild>
+                  <Button onClick={resetForm}>
+                    <Plus className="h-4 w-4 mr-2" />
+                    Tambah Karyawan
+                  </Button>
+                </DialogTrigger>
               <DialogContent className="max-w-md">
                 <DialogHeader>
                   <DialogTitle>Tambah Karyawan Baru</DialogTitle>
@@ -269,7 +281,8 @@ export default function AdminEmployees() {
                   </Button>
                 </div>
               </DialogContent>
-            </Dialog>
+              </Dialog>
+            </div>
           </CardHeader>
           <CardContent>
             <div className="flex items-center gap-2 mb-4">
