@@ -17,6 +17,7 @@ import {
   ChevronRight
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import AttendanceMap from '@/components/admin/AttendanceMap';
 
 export default function AdminDashboard() {
   const { user, isLoading, logout } = useAuth();
@@ -30,6 +31,8 @@ export default function AdminDashboard() {
     pendingLeaves: 0,
   });
   const [recentActivity, setRecentActivity] = useState<any[]>([]);
+  const [todayAttendances, setTodayAttendances] = useState<any[]>([]);
+  const [employees, setEmployees] = useState<any[]>([]);
 
   useEffect(() => {
     if (!isLoading && !user) {
@@ -58,6 +61,10 @@ export default function AdminDashboard() {
       onLeave: approvedLeaves.length,
       pendingLeaves: pendingLeaves.length,
     });
+
+    // Store for map
+    setTodayAttendances(attendances);
+    setEmployees(users);
 
     // Recent activity
     const recent = attendances
@@ -191,6 +198,9 @@ export default function AdminDashboard() {
             </CardContent>
           </Card>
         </div>
+
+        {/* Attendance Map */}
+        <AttendanceMap attendances={todayAttendances} users={employees} />
 
         {/* Recent Activity */}
         <Card>

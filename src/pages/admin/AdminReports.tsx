@@ -8,12 +8,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { ArrowLeft, Users, Clock, Calendar, TrendingUp } from "lucide-react";
+import { ArrowLeft, Users, Clock, Calendar, TrendingUp, Download } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { Attendance, User } from "@/types";
-import { getAttendances, getUsers } from "@/lib/storage";
+import { getAttendances, getUsers, getLeaves } from "@/lib/storage";
+import { exportAttendancesToCSV, exportLeavesToCSV } from "@/lib/export";
 import { format, startOfMonth, endOfMonth, eachDayOfInterval, isWeekend, subMonths } from "date-fns";
 import { id } from "date-fns/locale";
+import { toast } from "sonner";
 import {
   BarChart,
   Bar,
@@ -138,18 +140,48 @@ export default function AdminReports() {
               <p className="text-muted-foreground">Analisis kehadiran karyawan</p>
             </div>
           </div>
-          <Select value={selectedMonth} onValueChange={setSelectedMonth}>
-            <SelectTrigger className="w-[180px]">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {months.map((m) => (
-                <SelectItem key={m.value} value={m.value}>
-                  {m.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <div className="flex gap-2 items-center">
+            <Select value={selectedMonth} onValueChange={setSelectedMonth}>
+              <SelectTrigger className="w-[180px]">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {months.map((m) => (
+                  <SelectItem key={m.value} value={m.value}>
+                    {m.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <Button 
+              variant="outline" 
+              onClick={() => {
+                const [year, month] = selectedMonth.split("-").map(Number);
+                const startDate = startOfMonth(new Date(year, month - 1));
+                const endDate = endOfMonth(startDate);
+                const monthAttendances = attendances.filter((a) => {
+                  const attendanceDate = new Date(a.date);
+                  return attendanceDate >= startDate && attendanceDate <= endDate;
+                });
+                exportAttendancesToCSV(monthAttendances, users, selectedMonth);
+                toast.success('Data kehadiran berhasil diexport');
+              }}
+            >
+              <Download className="h-4 w-4 mr-2" />
+              Export Kehadiran
+            </Button>
+            <Button 
+              variant="outline" 
+              onClick={() => {
+                const leaves = getLeaves();
+                exportLeavesToCSV(leaves, users);
+                toast.success('Data izin/cuti berhasil diexport');
+              }}
+            >
+              <Download className="h-4 w-4 mr-2" />
+              Export Izin
+            </Button>
+          </div>
         </div>
 
         {/* Summary Cards */}
